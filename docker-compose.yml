@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    container_name: driveone-app
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: "change-this-secret-key"
+      DB_HOST: db
+      DB_NAME: db_driveone
+      DB_USER: driveone
+      DB_PASS: driveone_password
+      DB_PORT: 3306
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11
+    container_name: driveone-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root_password
+      MARIADB_DATABASE: db_driveone
+      MARIADB_USER: driveone
+      MARIADB_PASSWORD: driveone_password
+    volumes:
+      - driveone-db-data:/var/lib/mysql
+      - ./database/driveone.sql:/docker-entrypoint-initdb.d/01-driveone.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  driveone-db-data:

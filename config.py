@@ -9,7 +9,7 @@ APP_VERSION = '1.0.0'
 APP_TAGLINE = 'Your Personal Cloud Storage'
 
 # Secret Key for session signing
-SECRET_KEY = 'driveone_secret_key_super_secure_change_me'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'driveone_secret_key_super_secure_change_me')
 
 # Database Configuration
 DB_HOST = os.environ.get('DB_HOST', 'localhost')

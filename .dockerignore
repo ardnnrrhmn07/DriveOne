@@ -1,0 +1,12 @@
+.git
+.agents
+.codex
+__pycache__
+*.pyc
+.venv
+venv
+ENV
+.env
+storage/users/*
+storage/temp/*
+*.log
