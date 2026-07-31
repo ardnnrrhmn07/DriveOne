@@ -1,0 +1,7 @@
+Order Deny,Allow
+Deny from all
+
+<FilesMatch "\.(jpg|jpeg|png|gif|svg|webp|pdf|mp4|mp3|txt|doc|docx|xls|xlsx|ppt|pptx)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>

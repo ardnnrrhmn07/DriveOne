@@ -1,0 +1,206 @@
+{% include 'layout/header.html' %}
+
+<div class="app-container">
+    {% include 'layout/sidebar.html' %}
+    
+    <main class="main-content">
+        {% include 'layout/navbar.html' %}
+        
+        <div class="content-area">
+            <div class="breadcrumb-container">
+                <div class="breadcrumb-list">
+                    <div class="breadcrumb-item active">
+                        <span>Settings</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4" style="max-width: 900px;">
+                <!-- Profile Section -->
+                <div class="col-lg-6">
+                    <div class="bg-surface rounded border p-4">
+                        <h5 class="fw-bold mb-4"><i class="fas fa-user me-2 text-primary"></i>Profil Pengguna</h5>
+                        
+                        <!-- Avatar -->
+                        <div class="text-center mb-4">
+                            <div class="position-relative d-inline-block">
+                                {% if user and user.avatar %}
+                                    <img src="/{{ user.avatar }}" alt="Avatar" class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover; border: 3px solid var(--primary);">
+                                {% else %}
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary), #6366f1); color: white; font-size: 2.5rem; font-weight: 700;">
+                                        {{ (user.nama[0] if user and user.nama else 'U') | upper }}
+                                    </div>
+                                {% endif %}
+                                <label for="avatarInput" class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; cursor: pointer; border: 2px solid white;">
+                                    <i class="fas fa-camera" style="font-size: 0.75rem;"></i>
+                                </label>
+                                <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                            </div>
+                        </div>
+
+                        <form id="profileForm">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Lengkap</label>
+                                <input type="text" name="nama" id="settingsNama" class="form-control" value="{{ user.nama if user else '' }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" value="{{ user.email if user else '' }}" disabled>
+                                <small class="text-muted">Email tidak dapat diubah</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Role</label>
+                                <input type="text" class="form-control" value="{{ user.role if user else 'user' }}" disabled>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100" id="btnSaveProfile">
+                                <i class="fas fa-save me-2"></i>Simpan Profil
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Password & Storage Section -->
+                <div class="col-lg-6">
+                    <!-- Change Password -->
+                    <div class="bg-surface rounded border p-4 mb-4">
+                        <h5 class="fw-bold mb-4"><i class="fas fa-lock me-2 text-warning"></i>Ubah Password</h5>
+                        <form id="passwordForm">
+                            <div class="mb-3">
+                                <label class="form-label">Password Lama</label>
+                                <input type="password" name="old_password" class="form-control" required placeholder="Masukkan password lama">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password Baru</label>
+                                <input type="password" name="new_password" id="newPassword" class="form-control" required placeholder="Minimal 6 karakter">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Konfirmasi Password Baru</label>
+                                <input type="password" name="confirm_password" id="confirmPassword" class="form-control" required placeholder="Ulangi password baru">
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100 text-white" id="btnChangePassword">
+                                <i class="fas fa-key me-2"></i>Ubah Password
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Storage Info -->
+                    <div class="bg-surface rounded border p-4">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-database me-2 text-info"></i>Storage</h5>
+                        <div class="storage-bar mb-2" style="height: 12px; border-radius: 6px;">
+                            <div class="storage-bar-fill" style="width: {{ [storage_percent, 100] | min }}%; border-radius: 6px;"></div>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary" style="font-size: 0.85rem;">
+                            <span>{{ storage_used_formatted }} terpakai</span>
+                            <span>{{ storage_limit_formatted }} total</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Save Profile
+    $('#profileForm').on('submit', function(e) {
+        e.preventDefault();
+        const $btn = $('#btnSaveProfile');
+        const originalText = $btn.html();
+        $btn.html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...').prop('disabled', true);
+
+        $.ajax({
+            url: '/ajax/user',
+            type: 'POST',
+            data: { action: 'update_profile', nama: $('#settingsNama').val(), csrf_token: APP.csrfToken },
+            dataType: 'json',
+            success: function(res) {
+                if (res.status) {
+                    Swal.fire('Berhasil', res.message, 'success');
+                } else {
+                    Swal.fire('Gagal', res.message, 'error');
+                }
+                $btn.html(originalText).prop('disabled', false);
+            },
+            error: function() {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+                $btn.html(originalText).prop('disabled', false);
+            }
+        });
+    });
+
+    // Change Password
+    $('#passwordForm').on('submit', function(e) {
+        e.preventDefault();
+        const newPass = $('#newPassword').val();
+        const confirmPass = $('#confirmPassword').val();
+
+        if (newPass.length < 6) {
+            Swal.fire('Warning', 'Password baru minimal 6 karakter', 'warning');
+            return;
+        }
+        if (newPass !== confirmPass) {
+            Swal.fire('Warning', 'Konfirmasi password tidak cocok', 'warning');
+            return;
+        }
+
+        const $btn = $('#btnChangePassword');
+        const originalText = $btn.html();
+        $btn.html('<i class="fas fa-spinner fa-spin"></i> Memproses...').prop('disabled', true);
+
+        $.ajax({
+            url: '/ajax/user',
+            type: 'POST',
+            data: $(this).serialize() + '&action=change_password&csrf_token=' + APP.csrfToken,
+            dataType: 'json',
+            success: function(res) {
+                if (res.status) {
+                    Swal.fire('Berhasil', res.message, 'success');
+                    $('#passwordForm')[0].reset();
+                } else {
+                    Swal.fire('Gagal', res.message, 'error');
+                }
+                $btn.html(originalText).prop('disabled', false);
+            },
+            error: function() {
+                Swal.fire('Error', 'Terjadi kesalahan sistem', 'error');
+                $btn.html(originalText).prop('disabled', false);
+            }
+        });
+    });
+
+    // Avatar Upload
+    $('#avatarInput').on('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+            Swal.fire('Error', 'Ukuran avatar maksimal 2MB', 'error');
+            return;
+        }
+        const formData = new FormData();
+        formData.append('action', 'upload_avatar');
+        formData.append('avatar', file);
+        formData.append('csrf_token', APP.csrfToken);
+
+        $.ajax({
+            url: '/ajax/user',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            dataType: 'json',
+            success: function(res) {
+                if (res.status) {
+                    Swal.fire('Berhasil', 'Avatar berhasil diubah', 'success').then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire('Gagal', res.message, 'error');
+                }
+            }
+        });
+    });
+});
+</script>
+
+{% include 'layout/footer.html' %}

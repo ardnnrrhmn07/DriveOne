@@ -1,0 +1,107 @@
+<!-- =====================================================
+     SIDEBAR — DriveOne (Google Drive Inspired)
+     ===================================================== -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-inner">
+        <!-- Logo -->
+        <div class="sidebar-logo">
+            <a href="/dashboard" class="logo-link">
+                <div class="logo-icon">
+                    <i class="fas fa-cloud"></i>
+                </div>
+                <span class="logo-text">DriveOne</span>
+            </a>
+            <button class="sidebar-close d-lg-none" id="sidebarClose" title="Close Sidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- New Button -->
+        <div class="sidebar-new-btn">
+            <button class="btn-new" id="btnNew" title="Buat Baru">
+                <i class="fas fa-plus"></i>
+                <span>Baru</span>
+            </button>
+            <!-- New Dropdown -->
+            <div class="new-dropdown" id="newDropdown">
+                <button class="new-dropdown-item" id="btnNewFolder">
+                    <i class="fas fa-folder-plus"></i>
+                    <span>Folder Baru</span>
+                </button>
+                <div class="new-dropdown-divider"></div>
+                <button class="new-dropdown-item" id="btnUploadFile">
+                    <i class="fas fa-file-upload"></i>
+                    <span>Upload File</span>
+                </button>
+                <button class="new-dropdown-item" id="btnUploadFolder">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Upload Folder</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li>
+                    <a href="/dashboard" class="nav-item {{ 'active' if current_page == 'dashboard' else '' }}">
+                        <i class="fas fa-th-large"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/drive" class="nav-item {{ 'active' if current_page == 'drive' else '' }}">
+                        <i class="fas fa-hard-drive"></i>
+                        <span>My Drive</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/drive?view=shared" class="nav-item {{ 'active' if current_page == 'shared' else '' }}">
+                        <i class="fas fa-users"></i>
+                        <span>Shared with me</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/drive?view=recent" class="nav-item {{ 'active' if current_page == 'recent' else '' }}">
+                        <i class="fas fa-clock"></i>
+                        <span>Recent</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/drive?view=starred" class="nav-item {{ 'active' if current_page == 'starred' else '' }}">
+                        <i class="fas fa-star"></i>
+                        <span>Starred</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/drive?view=trash" class="nav-item {{ 'active' if current_page == 'trash' else '' }}">
+                        <i class="fas fa-trash"></i>
+                        <span>Trash</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Storage Indicator -->
+        <div class="sidebar-storage">
+            <div class="storage-header">
+                <i class="fas fa-cloud"></i>
+                <span>Storage</span>
+            </div>
+            <div class="storage-bar">
+                <div class="storage-bar-fill" style="width: {{ [storage_percent, 100] | min }}%;" data-percent="{{ storage_percent }}"></div>
+            </div>
+            <div class="storage-text">
+                <span>{{ storage_used_formatted }}</span>
+                <span>dari {{ storage_limit_formatted }}</span>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- Sidebar Backdrop (Mobile) -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<!-- Hidden File Inputs -->
+<input type="file" id="fileUploadInput" multiple style="display:none;">
+<input type="file" id="folderUploadInput" webkitdirectory directory multiple style="display:none;">
